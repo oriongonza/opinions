@@ -323,7 +323,7 @@ ${errorHtml}${replyContext}          <input type="hidden" name="takeVersion" val
             <textarea id="comment-body" name="body" maxlength="5000" required>${escapeHtml(draft.body ?? '')}</textarea>
           </div>
           <button type="submit">Commit comment</button>
-          <p class="hint">Comments are public. Each comment becomes its own commit in the repository.</p>
+          <p class="hint">Comments are public. Each comment becomes its own commit. Names are display names, not verified identities.</p>
         </fieldset>
       </form>
     </section>`;

@@ -91,8 +91,26 @@ async function readBody(request: Request): Promise<string> {
   if (declared !== null && Number(declared) > BODY_LIMIT) {
     throw new OpinionsError('request body is too large', 413);
   }
-  const text = await request.text();
-  if (text.length > BODY_LIMIT) throw new OpinionsError('request body is too large', 413);
+  if (!request.body) return '';
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > BODY_LIMIT) {
+        await reader.cancel();
+        throw new OpinionsError('request body is too large', 413);
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+  } finally {
+    reader.releaseLock();
+  }
   return text;
 }
 
@@ -134,7 +152,7 @@ export function createApp(store: OpinionsStore, options: AppOptions = {}): Handl
   const buckets = new Map<string, RateBucket>();
 
   const checkRateLimit = (request: Request, clientIp?: string): { retryAfter?: number } => {
-    if (!rateLimit) return {};
+    if (!rateLimit || rateLimit.limit <= 0) return {};
     const forwarded = options.trustProxy
       ? request.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
       : undefined;
