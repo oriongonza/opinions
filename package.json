@@ -1,0 +1,30 @@
+{
+  "name": "opinions",
+  "version": "0.1.0",
+  "description": "Versioned takes. Comments are commits.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "serve": "bun run src/cli.ts serve",
+    "test": "bun test",
+    "typecheck": "bunx tsc --noEmit",
+    "verify": "bun run src/cli.ts verify"
+  },
+  "dependencies": {
+    "marked": "^16.4.1",
+    "sanitize-html": "^2.17.0"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "@types/sanitize-html": "^2.16.0",
+    "typescript": "^5.9.3"
+  },
+  "bin": {
+    "opinions": "src/cli.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/oriongonza/opinions.git"
+  },
+  "homepage": "https://github.com/oriongonza/opinions"
+}
